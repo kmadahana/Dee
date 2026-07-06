@@ -1,0 +1,1033 @@
+<!--
+  =====================================================================
+   💖  "Will you be my girlfriend?"  —  a little proposal for Diana  💖
+  =====================================================================
+
+  HOW TO PERSONALIZE THIS PAGE
+  ----------------------------
+  Almost everything you'd want to change lives in the CONFIG object inside
+  the <script> tag near the bottom (search for "EDIT ME"). Names, the typed
+  greeting, the sweet messages, the big question, and the success text are
+  all there. You can also just edit the visible text below directly.
+
+  The photo lives at:  assets/diana.jpg
+  (Swap that file to change the picture — no code changes needed.)
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>For Dee 💖</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: elegant serif + playful rounded sans + a touch of mono for the nerdy bits -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans:  ['Quicksand', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono:  ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            /* mirror of the CSS palette so opacity modifiers (text-ink/70) work */
+            ink:  '#6b4a5b',
+            rose: '#ff6ea9',
+            pink: '#ff8fb8',
+            lav:  '#c3a8ff',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      /* Soft romantic palette */
+      --blush:   #ffd7e6;
+      --pink:    #ff8fb8;
+      --rose:    #ff6ea9;
+      --lav:     #d9c7ff;
+      --lav2:    #c3a8ff;
+      --cream:   #fff6ec;
+      --ink:     #6b4a5b;
+    }
+
+    html, body { overflow-x: hidden; }         /* never scroll sideways */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--ink);
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(-45deg, var(--blush), var(--lav), var(--cream), #ffe3ef, var(--lav));
+      background-size: 400% 400%;
+      animation: gradientDrift 22s ease infinite;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes gradientDrift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* --- Floating background hearts & sparkles --- */
+    #bg-float {
+      position: fixed; inset: 0; z-index: 0;
+      overflow: hidden; pointer-events: none;
+    }
+    .floaty {
+      position: absolute;
+      bottom: -10vh;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg);   opacity: 0; }
+      10%  { opacity: var(--maxop, .8); }
+      50%  { transform: translateY(-55vh) translateX(var(--drift, 20px)) rotate(180deg); }
+      90%  { opacity: var(--maxop, .8); }
+      100% { transform: translateY(-115vh) translateX(0) rotate(360deg); opacity: 0; }
+    }
+
+    /* --- Photo frame: soft glowing circle --- */
+    .photo-wrap { position: relative; }
+    .photo-glow {
+      position: absolute; inset: -14px; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,110,169,.55), rgba(195,168,255,.35) 55%, transparent 72%);
+      filter: blur(10px);
+      animation: glowPulse 3.4s ease-in-out infinite;
+      z-index: -1;
+    }
+    @keyframes glowPulse {
+      0%,100% { transform: scale(1);    opacity: .85; }
+      50%     { transform: scale(1.08); opacity: 1; }
+    }
+    .photo-ring {
+      border-radius: 9999px;
+      padding: 6px;
+      background: conic-gradient(from 0deg, var(--rose), var(--lav2), var(--pink), var(--lav), var(--rose));
+      animation: spin 9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .photo-ring img, .photo-ring .photo-fallback {
+      display: block; border-radius: 9999px;
+      width: 100%; height: 100%; object-fit: cover;
+      background: #fff;
+      animation: spin 9s linear infinite reverse; /* keep photo upright while ring spins */
+    }
+    .photo-fallback {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, var(--blush), var(--lav));
+    }
+
+    /* little hearts orbiting the photo */
+    .orbit-heart {
+      position: absolute; font-size: 1.5rem;
+      animation: bob 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 2px 4px rgba(255,110,169,.4));
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0) rotate(-8deg); }
+      50%     { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    /* --- Typewriter cursor --- */
+    .cursor {
+      display: inline-block;
+      width: .06em; margin-left: .04em;
+      background: currentColor;
+      animation: blink 1s steps(1) infinite;
+      align-self: stretch;
+    }
+    .cursor::after { content: "\00a0"; } /* give it height */
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* --- Loading bar (nerdy touch) --- */
+    .bar {
+      height: 14px; width: 100%;
+      border-radius: 9999px;
+      background: rgba(255,255,255,.55);
+      box-shadow: inset 0 1px 3px rgba(107,74,91,.18);
+      overflow: hidden;
+    }
+    #bar-fill {
+      height: 100%; width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--pink), var(--lav2));
+      transition: width .12s ease;
+    }
+
+    /* --- Reveal helpers --- */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; pointer-events: none; }
+    .reveal.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .fade { transition: opacity .6s ease; }
+
+    /* --- Buttons --- */
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      border: none; cursor: pointer;
+      border-radius: 9999px;
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, padding .25s ease, font-size .25s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #yes {
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), var(--lav2));
+      box-shadow: 0 10px 24px rgba(255,110,169,.45);
+      padding: .85rem 2.2rem;
+      font-size: 1.25rem;
+    }
+    #yes:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(255,110,169,.55); }
+    #no {
+      color: var(--ink);
+      background: rgba(255,255,255,.8);
+      box-shadow: 0 6px 16px rgba(107,74,91,.18);
+      padding: .8rem 1.9rem;
+      font-size: 1.1rem;
+    }
+    #no.runaway { position: fixed; z-index: 60; margin: 0; }
+
+    #confetti {
+      position: fixed; inset: 0; z-index: 90;
+      pointer-events: none;
+    }
+
+    /* bobbing emoji (success headline, ask screen envelope) */
+    .big-emoji { animation: bob 3s ease-in-out infinite; display:inline-block; }
+
+    /* --- Soft secondary button (continue / next-page buttons) --- */
+    .btn-soft {
+      color: var(--ink);
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 8px 20px rgba(107,74,91,.16);
+      padding: .8rem 1.8rem;
+      font-size: 1.05rem;
+    }
+    .btn-soft:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 12px 26px rgba(107,74,91,.22); }
+
+    /* --- Chat replay (WhatsApp-style bubbles, on-palette) --- */
+    .bubble {
+      max-width: 82%;
+      border-radius: 1.1rem;
+      padding: .55rem .95rem;
+      font-size: .95rem;
+      line-height: 1.45;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(107,74,91,.10);
+      animation: bubbleIn .35s ease both;
+      word-break: break-word;
+    }
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(8px) scale(.96); }
+      to   { opacity: 1; transform: none; }
+    }
+    .bubble.her {
+      background: rgba(255,255,255,.94);
+      color: var(--ink);
+      border-bottom-left-radius: .3rem;
+      align-self: flex-start;
+    }
+    .bubble.you {
+      background: linear-gradient(135deg, var(--rose), var(--lav2));
+      color: #fff;
+      border-bottom-right-radius: .3rem;
+      align-self: flex-end;
+    }
+    .bubble .who  { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .05em; opacity: .6; margin-bottom: .1rem; text-transform: uppercase; }
+    .bubble .when { display: block; font-size: .6rem;  opacity: .55; margin-top: .2rem; text-align: right; }
+    .typing-dots { display: inline-flex; gap: 4px; padding: .25rem .1rem; }
+    .typing-dots i {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor; opacity: .5;
+      animation: dotBounce 1s ease-in-out infinite;
+    }
+    .typing-dots i:nth-child(2) { animation-delay: .15s; }
+    .typing-dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes dotBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+
+    /* --- "Us, by the numbers" stat cards --- */
+    .stat-card {
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 18px rgba(107,74,91,.12);
+      padding: .9rem .4rem .8rem;
+      animation: bubbleIn .45s ease both;
+    }
+    .stat-card .num {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 1.55rem;
+      color: var(--rose);
+      line-height: 1.1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+
+<body class="font-sans">
+
+  <!-- Floating hearts / sparkles background (populated by JS) -->
+  <div id="bg-float" aria-hidden="true"></div>
+
+  <!-- Contextual navigation button (label + action set by JS per screen) -->
+  <button id="back-btn"
+          class="hidden fixed top-3 left-3 sm:top-5 sm:left-5 z-[70] font-sans font-semibold text-sm sm:text-base text-ink/80 bg-white/70 hover:bg-white/90 active:scale-95 backdrop-blur-md rounded-full px-4 py-2 shadow-lg transition"
+          aria-label="Go back">← Back</button>
+
+  <!-- ================= LOADER (nerdy "loading feelings" bar) ================= -->
+  <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center px-6">
+    <div class="w-full max-w-sm text-center bg-white/45 backdrop-blur-md rounded-3xl p-8 shadow-xl">
+      <div class="text-4xl mb-4">💌</div>
+      <p class="font-mono text-sm text-ink/70 mb-4">$ ./ask_diana.sh --run</p>
+      <div class="bar mb-3"><div id="bar-fill"></div></div>
+      <p id="loader-label" class="font-mono text-sm text-ink/80">loading feelings… 0%</p>
+    </div>
+  </div>
+
+  <!-- ================= MAIN (the proposal) ================= -->
+  <main id="main" class="relative z-10 hidden min-h-[100dvh] flex-col items-center justify-center text-center px-5 py-10">
+
+    <!-- Photo in a soft glowing circular frame with floating hearts -->
+    <div class="photo-wrap reveal mb-7 w-40 h-40 sm:w-52 sm:h-52">
+      <div class="photo-glow"></div>
+      <div class="photo-ring w-full h-full shadow-2xl">
+        <!-- If assets/diana.jpg is missing, a cute fallback shows instead -->
+        <img id="photo" src="assets/diana.jpg" alt="Diana"
+             onerror="this.outerHTML='&lt;div class=&quot;photo-fallback&quot;&gt;💛&lt;/div&gt;'">
+      </div>
+      <span class="orbit-heart" style="top:-6px;  left:-6px;  animation-delay:.0s">💕</span>
+      <span class="orbit-heart" style="top:-2px;  right:-8px; animation-delay:.6s">💖</span>
+      <span class="orbit-heart" style="bottom:-4px;left:-4px;  animation-delay:1.1s">💗</span>
+      <span class="orbit-heart" style="bottom:-8px;right:-2px; animation-delay:1.6s">✨</span>
+    </div>
+
+    <!-- Typewriter greeting  (text set from CONFIG.greeting) -->
+    <h1 id="greeting" class="font-serif text-3xl sm:text-5xl font-bold text-ink mb-4 min-h-[1.2em] flex items-center justify-center flex-wrap"></h1>
+
+    <!-- Sweet landing message (typed out). Edit CONFIG.message below, or edit here.
+         <<< EDITABLE: LANDING MESSAGE >>> -->
+    <p id="message" class="font-sans whitespace-pre-line text-base sm:text-lg leading-relaxed text-ink/90 max-w-xl mb-3 min-h-[3em]"></p>
+
+    <!-- tiny tasteful nerdy note -->
+    <p id="nerd-note" class="font-mono text-xs sm:text-sm text-ink/50 mb-8 reveal">// warning: may cause butterflies 🦋</p>
+
+    <!-- continue → our story -->
+    <div id="to-story-wrap" class="reveal">
+      <button id="to-story" class="btn btn-soft">but first — our story so far 📖</button>
+    </div>
+  </main>
+
+  <!-- ================= STORY (chat replay + stats) ================= -->
+  <section id="story" class="relative z-10 hidden min-h-[100dvh] flex-col items-center text-center px-5">
+    <div class="w-full max-w-md flex flex-col items-center my-auto py-16">
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-1">our story so far</h2>
+      <p class="font-mono text-[11px] sm:text-sm text-ink/50 mb-6">$ cat our_story.txt --from 18.06 --to forever</p>
+
+      <!-- chat replay (bubbles injected by JS from CONFIG.chatMoments) -->
+      <div id="chat-box" class="w-full flex flex-col gap-2.5 bg-white/30 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-xl mb-8 overflow-y-auto" style="max-height:44vh"></div>
+
+      <!-- stats (cards injected by JS from CONFIG.stats) -->
+      <div id="stats-block" class="reveal w-full">
+        <p class="font-mono text-[11px] sm:text-sm text-ink/50 mb-4">SELECT * FROM us; <span class="text-ink/35">-- all in 18 days 🤯</span></p>
+        <div id="stats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4"></div>
+        <!-- <<< EDITABLE: fun footnote under the stats >>> -->
+        <p class="font-sans text-sm text-ink/60 mb-8">certified night owls — our busiest hour is 11&nbsp;PM 🌙</p>
+        <button id="to-ask" class="btn btn-soft">so… I have a question 💌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ASK (the big question) ================= -->
+  <section id="ask" class="relative z-10 hidden min-h-[100dvh] flex-col items-center justify-center text-center px-5 py-10">
+    <div class="text-5xl mb-6 big-emoji">💌</div>
+    <h2 id="question" class="font-serif text-3xl sm:text-5xl font-bold text-rose mb-10 max-w-xl mx-auto leading-snug min-h-[1.3em] flex items-center justify-center flex-wrap"></h2>
+
+    <div id="buttons" class="flex flex-wrap items-center justify-center gap-5" style="opacity:0; transition: opacity .6s ease">
+      <button id="yes" class="btn">Yes 👉🏽👈🏽🥹</button>
+      <button id="no"  class="btn">No</button>
+    </div>
+  </section>
+
+  <!-- ================= SUCCESS SCREEN ================= -->
+  <div id="success" class="fixed inset-0 z-40 hidden flex-col items-center justify-center text-center px-6 py-10 fade" style="opacity:0">
+    <div class="photo-wrap mb-6 w-36 h-36 sm:w-44 sm:h-44">
+      <div class="photo-glow"></div>
+      <div class="photo-ring w-full h-full shadow-2xl">
+        <img src="assets/diana.jpg" alt="Diana"
+             onerror="this.outerHTML='&lt;div class=&quot;photo-fallback&quot;&gt;💛&lt;/div&gt;'">
+      </div>
+    </div>
+
+    <h1 class="font-serif text-4xl sm:text-6xl font-bold text-rose mb-5">
+      She said <span class="big-emoji">YES!</span> 🎉💘
+    </h1>
+
+    <!-- <<< EDITABLE: SUCCESS / CLOSING MESSAGE >>> (also settable via CONFIG.successMessage) -->
+    <p id="success-message" class="font-sans text-lg sm:text-2xl leading-relaxed text-ink/90 max-w-lg mb-6"></p>
+
+    <p class="font-mono text-xs sm:text-sm text-ink/50">console.log("us, forever ❤️");</p>
+  </div>
+
+  <!-- Confetti + hearts burst canvas (drawn by hand in vanilla JS) -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script>
+  /* ============================================================
+     ✏️  EDIT ME — all the personalizable text lives right here
+     ============================================================ */
+  const CONFIG = {
+    // Her name (used in the big question)
+    fullName: "Diana Israel",
+
+    // Typed-out greeting on the landing screen
+    greeting: "Hey Dee 👋",
+
+    // The letter on the landing screen. A single "\n\n" makes the one paragraph break.
+    message:
+      "From the very first time we started talking, something just clicked. " +
+      "Playing CODM together, the late-night laughs, the deep conversations about life and " +
+      "everything in between — somewhere along the way, it stopped feeling like just talking " +
+      "and started feeling like home. Slowly, I realized how much we align. The way we see " +
+      "life, the way we have fun, the things we dream about. And all of that lit a spark in " +
+      "me I didn't even know was there.\n\n" +
+      "I fell for your voice first. Then your gorgeous face. Then I realized you had a heart " +
+      "and personality even more beautiful than both — and that's when I knew I was done for. " +
+      "I honestly don't know what the future has in store for us, and that thought makes me " +
+      "both excited and nervous. But one thing I do know is that you've become incredibly " +
+      "special to me. I like you. A lot. So let me ask you something…",
+
+    // The big question
+    question: "Diana Israel, will you be my girlfriend?",
+
+    // Message shown after she taps YES 💖 (playful — she's stuck with me now 😌)
+    successMessage:
+      "LMAOO you actually said yes 😭💘 okay listen — this is legally binding. " +
+      "No refunds, no exchanges, absolutely no take-backsies. " +
+      "You're stuck with me forever now, pookie… good luck 😌",
+
+    // Playful things the No button says once it's clearly losing
+    noTaunts: ["are you sure? 🥺", "really??", "think again 😤", "wrong button 😌", "please? 🥺", "just say yes 💗"],
+
+    // ---- "our story so far" page ----
+    // Chat replay — REAL messages pulled from your WhatsApp export 💬
+    // who: 'her' (left, white bubble) or 'you' (right, pink bubble). Edit freely!
+    chatMoments: [
+      { who: "her", when: "24/06", text: "Good morning pooks🥹🥹🥹" },
+      { who: "you", when: "24/06", text: "Good morning pookie bear" },
+      { who: "her", when: "29/06", text: "I'll be your love quinn" },
+      { who: "her", when: "30/06", text: "I miss you already 😔" },
+      { who: "you", when: "30/06", text: "Couldn't stop thinking about you though 😔" },
+      { who: "her", when: "02/07", text: "Staki kulala I miss you" },
+      { who: "her", when: "04/07", text: "I miss your voice" },
+      { who: "you", when: "06/07", text: "idk there's just something about u… makes me feel 1000% secure" },
+      { who: "her", when: "06/07", text: "Good morning handsome" },
+    ],
+
+    // "Us, by the numbers" — chat stats from the WhatsApp export (23/06 → 06/07);
+    // "days" counts from when you first started talking on TikTok (18/06)
+    stats: [
+      { emoji: "💬", n: 2898, label: "messages" },
+      { emoji: "🗓️", n: 18,   label: "days" },
+      { emoji: "📞", n: 117,  label: "calls" },
+      { emoji: "🩷", n: 512,  label: "stickers" },
+      { emoji: "😭", n: 1133, label: "😭 sent" },
+      { emoji: "🐻", n: 56,   label: "“pookie”s" },
+    ],
+  };
+  /* ===================  end of easy-edit section  =================== */
+
+
+  /* ---------- tiny helpers ---------- */
+  const $  = (sel) => document.querySelector(sel);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  // Type text into an element, char by char, with a blinking cursor.
+  async function typewriter(el, text, speed = 55) {
+    el.innerHTML = "";
+    const textNode = document.createElement("span");
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    el.append(textNode, cursor);
+    const chars = Array.from(text); // handles emoji correctly
+    for (const ch of chars) {
+      textNode.textContent += ch;
+      await wait(ch === " " ? speed * 0.5 : speed);
+    }
+    return cursor; // caller can remove it later if desired
+  }
+
+  /* ---------- floating background hearts & sparkles ---------- */
+  (function buildFloaties() {
+    const layer = $("#bg-float");
+    const glyphs = ["💗", "💕", "💖", "✨", "🩷", "💫", "🤍"];
+    const COUNT = window.innerWidth < 640 ? 16 : 26;
+    for (let i = 0; i < COUNT; i++) {
+      const s = document.createElement("span");
+      s.className = "floaty";
+      s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      s.style.left = rand(0, 100) + "vw";
+      s.style.fontSize = rand(12, 30) + "px";
+      s.style.setProperty("--drift", rand(-40, 40) + "px");
+      s.style.setProperty("--maxop", rand(0.35, 0.85).toFixed(2));
+      s.style.animationDuration = rand(9, 20) + "s";
+      s.style.animationDelay = rand(0, 16) * -1 + "s";
+      layer.appendChild(s);
+    }
+  })();
+
+  /* ============================================================
+     Screen navigation
+     Pages: 'loader' → 'main' (landing) → 'story' (chat + stats)
+            → 'ask' (the question) → 'success'
+     The contextual back button walks you back through them.
+     ============================================================ */
+  let currentScreen = "loader";
+  let navToken = 0;              // bumped on every navigation to cancel stale animations
+  let resetButtons = () => {};  // assigned inside the No-button setup below
+
+  const SCREEN_IDS = ["main", "story", "ask", "success"];
+
+  function hideAllScreens() {
+    for (const id of SCREEN_IDS) {
+      const el = $("#" + id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+  }
+
+  function showScreen(id) {
+    hideAllScreens();
+    const el = $("#" + id);
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+    el.style.opacity = "1";
+    window.scrollTo(0, 0);
+    setScreen(id);
+  }
+
+  function setScreen(name) {
+    currentScreen = name;
+    const b = $("#back-btn");
+    if (name === "loader") { b.classList.add("hidden"); return; }
+    b.textContent = name === "main" ? "↺ Replay intro" : "← Back";
+    b.classList.remove("hidden");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    // Inject editable copy
+    $("#success-message").textContent = CONFIG.successMessage;
+
+    // Forward buttons
+    $("#to-story").addEventListener("click", () => enterStory(false));
+    $("#to-ask").addEventListener("click", () => enterAsk(false));
+
+    // Back button walks one page back (instant renders — no replayed animations)
+    $("#back-btn").addEventListener("click", () => {
+      if      (currentScreen === "main")    replayIntro();
+      else if (currentScreen === "story")   enterMain(true);
+      else if (currentScreen === "ask")     enterStory(true);
+      else if (currentScreen === "success") enterAsk(true);
+    });
+
+    runLoader();
+  });
+
+  async function runLoader() {
+    const my = ++navToken;
+    setScreen("loader");
+
+    const loader = $("#loader");
+    loader.style.transition = "opacity .6s ease";
+    loader.style.display = "flex";
+    loader.style.opacity = "1";
+    loader.style.pointerEvents = "";
+
+    const fill = $("#bar-fill");
+    const label = $("#loader-label");
+    fill.style.width = "0%";
+    let pct = 0;
+    // fill the bar with a slightly organic pace
+    while (pct < 100) {
+      pct = Math.min(100, pct + rand(3, 11));
+      fill.style.width = pct + "%";
+      label.textContent = `loading feelings… ${Math.floor(pct)}%`;
+      await wait(rand(60, 150));
+      if (my !== navToken) return;   // a newer navigation took over
+    }
+    label.textContent = "loading feelings… 100% 💖";
+    await wait(600);
+    if (my !== navToken) return;
+
+    // fade loader out (hide, don't remove — so we can replay it later)
+    loader.style.opacity = "0";
+    await wait(600);
+    if (my !== navToken) return;
+    loader.style.display = "none";
+    loader.style.pointerEvents = "none";
+
+    startMain(my);
+  }
+
+  async function startMain(my) {
+    showScreen("main");
+
+    // reveal photo
+    await wait(150); if (my !== navToken) return;
+    $(".photo-wrap").classList.add("show");
+    await wait(650); if (my !== navToken) return;
+
+    // type greeting
+    await typewriter($("#greeting"), CONFIG.greeting, 70); if (my !== navToken) return;
+    await wait(350); if (my !== navToken) return;
+
+    // type the letter (it's long, so type fast)
+    await typewriter($("#message"), CONFIG.message, 13); if (my !== navToken) return;
+    await wait(250); if (my !== navToken) return;
+
+    // nerdy note + continue button
+    $("#nerd-note").classList.add("show");
+    await wait(400); if (my !== navToken) return;
+    $("#to-story-wrap").classList.add("show");
+  }
+
+  /* ---------- page: landing (instant, for back-navigation) ---------- */
+  function enterMain(instant) {
+    navToken++;
+    if (!instant) return startMain(navToken);
+    // render fully, no typing
+    $("#greeting").textContent = CONFIG.greeting;
+    $("#message").textContent = CONFIG.message;
+    $(".photo-wrap").classList.add("show");
+    $("#nerd-note").classList.add("show");
+    $("#to-story-wrap").classList.add("show");
+    showScreen("main");
+  }
+
+  /* ---------- page: our story (chat replay + stats) ---------- */
+  function makeBubble(m, prev) {
+    const b = document.createElement("div");
+    b.className = "bubble " + (m.who === "her" ? "her" : "you");
+    let html = "";
+    if (!prev || prev.who !== m.who) {
+      html += `<span class="who">${m.who === "her" ? "Dee 🥹" : "me 🐻"}</span>`;
+    }
+    html += m.text.replace(/</g, "&lt;");
+    if (m.when) html += `<span class="when">${m.when}</span>`;
+    b.innerHTML = html;
+    return b;
+  }
+
+  function makeStatCard(s) {
+    const card = document.createElement("div");
+    card.className = "stat-card";
+    card.innerHTML = `<div class="text-xl mb-1">${s.emoji}</div>
+                      <div class="num" data-n="${s.n}">0</div>
+                      <div class="text-xs text-ink/70 font-semibold mt-0.5">${s.label}</div>`;
+    return card;
+  }
+
+  // animate a number counting up from 0 → n
+  function countUp(el, n, ms, my) {
+    const t0 = performance.now();
+    (function tick(now) {
+      if (my !== navToken) return;
+      const k = Math.min(1, (now - t0) / ms);
+      const eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(n * eased).toLocaleString();
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  async function enterStory(instant) {
+    const my = ++navToken;
+    resetButtons();
+
+    const box = $("#chat-box");
+    const grid = $("#stats-grid");
+    const statsBlock = $("#stats-block");
+    box.innerHTML = "";
+    grid.innerHTML = "";
+    statsBlock.classList.remove("show");
+    showScreen("story");
+
+    if (instant) {
+      // everything rendered immediately (back-navigation)
+      CONFIG.chatMoments.forEach((m, i) => box.appendChild(makeBubble(m, CONFIG.chatMoments[i - 1])));
+      CONFIG.stats.forEach((s) => {
+        const card = makeStatCard(s);
+        card.querySelector(".num").textContent = s.n.toLocaleString();
+        grid.appendChild(card);
+      });
+      statsBlock.classList.add("show");
+      box.scrollTop = box.scrollHeight;
+      return;
+    }
+
+    // animated replay: typing dots → bubble, one by one
+    await wait(400); if (my !== navToken) return;
+    for (let i = 0; i < CONFIG.chatMoments.length; i++) {
+      const m = CONFIG.chatMoments[i];
+      const dots = document.createElement("div");
+      dots.className = "bubble " + (m.who === "her" ? "her" : "you");
+      dots.innerHTML = '<span class="typing-dots"><i></i><i></i><i></i></span>';
+      box.appendChild(dots);
+      box.scrollTop = box.scrollHeight;
+      await wait(rand(450, 700)); if (my !== navToken) return;
+      dots.replaceWith(makeBubble(m, CONFIG.chatMoments[i - 1]));
+      box.scrollTop = box.scrollHeight;
+      await wait(rand(250, 450)); if (my !== navToken) return;
+    }
+
+    // then the stats, counting up
+    await wait(300); if (my !== navToken) return;
+    statsBlock.classList.add("show");
+    CONFIG.stats.forEach((s, i) => {
+      const card = makeStatCard(s);
+      card.style.animationDelay = i * 0.1 + "s";
+      grid.appendChild(card);
+      setTimeout(() => countUp(card.querySelector(".num"), s.n, 1200, my), i * 100);
+    });
+  }
+
+  /* ---------- page: the big question ---------- */
+  async function enterAsk(instant) {
+    const my = ++navToken;
+    resetButtons();
+    const buttons = $("#buttons");
+    showScreen("ask");
+
+    if (instant) {
+      $("#question").textContent = CONFIG.question;
+      buttons.style.opacity = "1";
+      return;
+    }
+
+    buttons.style.opacity = "0";
+    $("#question").innerHTML = "";
+    await wait(500); if (my !== navToken) return;
+    await typewriter($("#question"), CONFIG.question, 55); if (my !== navToken) return;
+    await wait(400); if (my !== navToken) return;
+    buttons.style.opacity = "1";
+  }
+
+  // landing  →  replay the whole intro from the top
+  function replayIntro() {
+    navToken++;
+    resetButtons();
+
+    // clear typed-out content so it types again
+    $("#greeting").innerHTML = "";
+    $("#message").innerHTML = "";
+    $(".photo-wrap").classList.remove("show");
+    $("#nerd-note").classList.remove("show");
+    $("#to-story-wrap").classList.remove("show");
+
+    hideAllScreens();
+    runLoader();
+  }
+
+  /* ============================================================
+     The runaway "No" button
+     ============================================================ */
+  (function setupNoButton() {
+    const noBtn = $("#no");
+    const yesBtn = $("#yes");
+    let escapes = 0;
+    let lastMove = 0;   // cooldown so one tap doesn't trigger several jumps
+
+    // Current viewport size — use visualViewport on mobile (accounts for the
+    // address bar / pinch-zoom) so the button never lands off the visible area.
+    function viewport() {
+      const vv = window.visualViewport;
+      return {
+        w: vv ? vv.width  : window.innerWidth,
+        h: vv ? vv.height : window.innerHeight,
+        ox: vv ? vv.offsetLeft : 0,
+        oy: vv ? vv.offsetTop  : 0,
+      };
+    }
+
+    function moveNo() {
+      // debounce rapid duplicate events (touchstart + synthetic click, etc.)
+      const now = performance.now();
+      if (now - lastMove < 120) return;
+      lastMove = now;
+
+      escapes++;
+
+      // On the first escape, become a free-floating button. IMPORTANT: reparent
+      // to <body> — if any ancestor has a CSS transform it becomes the containing
+      // block for position:fixed and would send the button flying off-screen
+      // (especially on mobile).
+      if (!noBtn.classList.contains("runaway")) {
+        document.body.appendChild(noBtn);
+        noBtn.classList.add("runaway");
+      }
+
+      const pad = 14;
+      const vp = viewport();
+      const rect = noBtn.getBoundingClientRect();
+      const w = noBtn.offsetWidth  || rect.width;   // unscaled layout size
+      const h = noBtn.offsetHeight || rect.height;
+      const minX = vp.ox + pad, minY = vp.oy + pad;
+      const maxX = Math.max(minX, vp.ox + vp.w - w - pad);
+      const maxY = Math.max(minY, vp.oy + vp.h - h - pad);
+
+      // pick a spot that's meaningfully far from where it is now
+      let x, y, tries = 0;
+      do {
+        x = rand(minX, maxX);
+        y = rand(minY, maxY);
+        tries++;
+      } while (tries < 14 && Math.hypot(x - rect.left, y - rect.top) < Math.min(160, vp.w * 0.4));
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+
+      // After 3 escapes: shrink No, grow Yes (a little more each time)
+      if (escapes > 3) {
+        const step = escapes - 3;
+        const noScale  = Math.max(0.5, 1 - step * 0.12);
+        const yesScale = Math.min(1.7, 1 + step * 0.14);
+        noBtn.style.transform  = `scale(${noScale})`;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+
+      // After ~6 escapes: start taunting
+      if (escapes >= 6) {
+        const taunts = CONFIG.noTaunts;
+        noBtn.textContent = taunts[(escapes - 6) % taunts.length];
+      }
+    }
+
+    // Desktop: dodge on hover. Mobile: dodge on touch (and prevent the tap so
+    // no synthetic click/scroll follows).
+    noBtn.addEventListener("mouseenter", moveNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNo(); }, { passive: false });
+    // If somehow clicked/tapped, still dodge instead of doing anything.
+    noBtn.addEventListener("click", (e) => { e.preventDefault(); moveNo(); });
+
+    // Keep it on-screen if the viewport changes while it's loose
+    function keepInView() {
+      if (!noBtn.classList.contains("runaway")) return;
+      const pad = 14;
+      const vp = viewport();
+      const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+      const maxX = Math.max(vp.ox + pad, vp.ox + vp.w - w - pad);
+      const maxY = Math.max(vp.oy + pad, vp.oy + vp.h - h - pad);
+      const curX = parseFloat(noBtn.style.left) || 0;
+      const curY = parseFloat(noBtn.style.top)  || 0;
+      noBtn.style.left = Math.min(Math.max(curX, vp.ox + pad), maxX) + "px";
+      noBtn.style.top  = Math.min(Math.max(curY, vp.oy + pad), maxY) + "px";
+    }
+    window.addEventListener("resize", keepInView);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", keepInView);
+
+    // Restore the buttons to their original state (used when navigating back)
+    resetButtons = function () {
+      escapes = 0;
+      lastMove = 0;
+      noBtn.classList.remove("runaway");
+      noBtn.style.left = "";
+      noBtn.style.top = "";
+      noBtn.style.transform = "";
+      noBtn.style.opacity = "";
+      noBtn.style.pointerEvents = "";
+      noBtn.style.transition = "";
+      noBtn.textContent = "No";
+      yesBtn.style.transform = "";
+      const container = $("#buttons");
+      if (noBtn.parentElement !== container) container.appendChild(noBtn); // was moved to <body>
+    };
+
+    // YES! 🎉
+    yesBtn.addEventListener("click", celebrate);
+  })();
+
+  /* ============================================================
+     Celebration: hand-rolled confetti + hearts, then success screen
+     ============================================================ */
+  let confettiRunning = false;
+
+  function celebrate() {
+    // Launch confetti from the Yes button's position + a center burst
+    const yes = $("#yes");
+    const r = yes.getBoundingClientRect();
+    launchConfetti(r.left + r.width / 2, r.top + r.height / 2);
+
+    // The "No" button may have run away and been reparented to <body>, so it
+    // isn't hidden when we hide #main. Fade it out with everything else.
+    const noBtn = $("#no");
+    noBtn.style.transition = "opacity .4s ease";
+    noBtn.style.opacity = "0";
+    noBtn.style.pointerEvents = "none";
+
+    // Transition to the success screen
+    const ask = $("#ask");
+    ask.style.transition = "opacity .6s ease";
+    ask.style.opacity = "0";
+    setTimeout(() => {
+      resetButtons();  // put "No" back into the (now hidden) ask page & reset it
+      const success = $("#success");
+      showScreen("success");
+      success.style.opacity = "0";  // (showScreen set it to 1 — restart the fade)
+      requestAnimationFrame(() => { success.style.opacity = "1"; });
+      // a second celebratory burst on the success screen
+      launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
+    }, 500);
+  }
+
+  const confetti = (function () {
+    const canvas = $("#confetti");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let rafId = null;
+    let startT = 0;               // timestamp of the first frame
+    const DURATION = 5000;        // hard stop ~5s after the first launch
+    const FADE = 900;             // fade the last part out smoothly
+    const MAX = 200;              // safety cap on live particles
+
+    const COLORS = ["#ff6ea9", "#ffb3d1", "#c3a8ff", "#ffd6a5", "#fff1b6", "#a0e7e5", "#ffffff", "#ff8fb8"];
+    const HEARTS = ["💖", "💕", "💗", "❤️", "💘", "🩷"];
+
+    // Pre-render each heart emoji ONCE to a small offscreen canvas, then draw
+    // those as images. drawImage is far cheaper than fillText-per-frame — this
+    // is what kills the lag.
+    const sprites = HEARTS.map((glyph) => {
+      const S = 40, dpr = 2;
+      const c = document.createElement("canvas");
+      c.width = S * dpr; c.height = S * dpr;
+      const cx = c.getContext("2d");
+      cx.scale(dpr, dpr);
+      cx.font = Math.floor(S * 0.82) + "px serif";
+      cx.textAlign = "center";
+      cx.textBaseline = "middle";
+      cx.fillText(glyph, S / 2, S / 2);
+      return c;
+    });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width  = Math.floor(window.innerWidth  * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width  = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function addParticle(x, y, vx, vy) {
+      if (particles.length >= MAX) return;
+      const isHeart = Math.random() < 0.38;
+      particles.push({
+        x, y, vx, vy,
+        rot: rand(0, Math.PI * 2),
+        vr: rand(-0.2, 0.2),
+        size: isHeart ? rand(16, 26) : rand(7, 12),
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        sprite: isHeart ? sprites[Math.floor(Math.random() * sprites.length)] : null,
+        wobble: rand(0, Math.PI * 2),
+      });
+    }
+
+    // radial burst from (x, y)
+    function burst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(4, 12);
+        addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed - rand(2, 6));
+      }
+    }
+
+    // gentle rain from the top
+    function rain(count) {
+      for (let i = 0; i < count; i++) {
+        addParticle(rand(0, window.innerWidth), rand(-40, -10), rand(-1.5, 1.5), rand(2, 5));
+      }
+    }
+
+    function stop() {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      startT = 0;
+      particles = [];
+      confettiRunning = false;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    function frame(now) {
+      if (!startT) startT = now;
+      const elapsed = now - startT;
+      const globalAlpha = elapsed > DURATION - FADE
+        ? Math.max(0, (DURATION - elapsed) / FADE)
+        : 1;
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const p of particles) {
+        p.vy += 0.16;              // gravity
+        p.vx *= 0.995;             // drag
+        p.wobble += 0.1;
+        p.x += p.vx + Math.sin(p.wobble) * 0.6;
+        p.y += p.vy;
+        p.rot += p.vr;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = globalAlpha;
+        if (p.sprite) {
+          ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        }
+        ctx.restore();
+      }
+      // cull particles that fell off the bottom
+      particles = particles.filter((p) => p.y < window.innerHeight + 60);
+
+      if (elapsed < DURATION && particles.length > 0) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        stop();
+      }
+    }
+
+    return {
+      launch(x, y) {
+        burst(x, y, 80);
+        rain(28);
+        setTimeout(() => rain(22), 350);
+        if (rafId === null) rafId = requestAnimationFrame(frame);
+      },
+    };
+  })();
+
+  function launchConfetti(x, y) {
+    confettiRunning = true;
+    confetti.launch(x, y);
+  }
+  </script>
+</body>
+</html>
